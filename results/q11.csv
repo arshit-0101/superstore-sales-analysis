@@ -1,0 +1,5 @@
+tier,customers,avg_spend,avg_orders,share_of_sales_pct,margin_pct
+Platinum,199,6364.07,7.9,55.13,14.83
+Gold,198,2903.46,7.2,25.03,9.21
+Silver,198,1669.57,5.9,14.39,9.7
+Bronze,198,632.78,4.2,5.45,10.81
