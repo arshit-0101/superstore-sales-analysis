@@ -87,4 +87,4 @@ results/q1.csv ... q15.csv  query outputs
 
 ## Author
 
-YOUR NAME · your.email@example.com · LinkedIn / GitHub link
+Arshit Goyal · arshitgoyal548@gmail.com ·
