@@ -226,7 +226,7 @@ superstore-sales-analysis/
 
 **Arshit Goyal**
 
-- GitHub: github.com/arshit-0101/
+- GitHub: [github.com/arshit-0101/](https://github.com/arshit-0101)
 - Email: arshitgoyal548@gmail.com
 
 ---
