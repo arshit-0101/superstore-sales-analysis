@@ -1,90 +1,234 @@
-# Superstore Sales Analysis: Where Does the Business Lose Money? (MySQL)
+# Superstore Sales Analysis: Where Does the Business Lose Money?
 
-**Business question:** a US retailer grew sales ~51% from 2015 to 2018 but keeps only ~12.5 cents of profit per dollar of sales. Which products, regions and discount levels are costing it money, and what should it change?
+**A SQL-based business analytics project investigating sales performance, profitability, discounting strategies, customer behaviour and regional performance using MySQL 8.0.**
 
-**Tools:** MySQL 8 (CTEs, window functions, joins, subqueries, CASE) · **Data:** Sample Superstore, a public retail dataset, 9,994 order lines, Jan 2015 – Dec 2018
+## Project Overview
 
-## Headline results
+A US-based retailer generated over **$2.29 million in sales** between 2015 and 2018, yet maintained an overall profit margin of just 12.47%.
 
-| Metric | Value |
+The objective of this project is to investigate the factors affecting profitability and identify opportunities for improving business performance.
+
+Using SQL, I analysed 9,994 transaction records to answer key business questions:
+
+- Which products and categories generate losses?
+- How do discounts affect profitability?
+- Which regions perform best and worst?
+- Who are the most valuable customers?
+- What sales trends and seasonal patterns can be identified?
+- How can customer inactivity and shipping performance be evaluated?
+
+## Technology Stack
+
+- **Database:** MySQL 8.0
+- **Language:** SQL
+- **Dataset:** Sample Superstore (public retail dataset)
+- **Analysis techniques:** Joins, CTEs, subqueries, aggregations and window functions.
+
+## Business Performance: At a Glance
+
+| Metric | Result |
+|---|---:|
+| Total Sales | $2,297,200.86 |
+| Total Profit | $286,397.02 |
+| Profit Margin | 12.47% |
+| Total Orders | 5,009 |
+| Unique Customers | 793 |
+| Transaction Records | 9,994 |
+| Analysis Period | 2015–2018 |
+
+## Key Business Findings & Recommendations
+
+### 1. Heavy Discounting Is the Biggest Profitability Concern
+
+- No discount: 29.5% profit margin.
+- 1–20% discount: 11.9% profit margin.
+- 21–40% discount: -15.3% profit margin.
+- Above 40% discount: -77.4% profit margin.
+
+The 1,393 transaction lines with discounts above 20% collectively generated a loss of approximately $135,376.
+
+**Recommendation:** Introduce a 20% discount threshold, with higher discounts requiring managerial approval.
+
+### 2. Deep Discounts Account for Most Loss-Making Transactions
+
+Approximately 72% of loss-making transaction lines involved discounts of 30% or more. These accounted for approximately 89% of total losses.
+
+**Recommendation:** Review high-discount transactions and introduce stricter discount approval policies.
+
+### 3. Furniture Subcategories Require Attention
+
+Tables, Bookcases and Supplies are the three loss-making subcategories.
+
+Tables alone generated an overall loss of approximately $17,725.
+
+Further analysis suggests that deep discounting is a major contributor to losses in Tables and Bookcases.
+
+**Recommendation:** Review discounting strategies before discontinuing these products.
+
+### 4. Central Region Has the Lowest Profitability
+
+- Central profit margin: 7.9%.
+- West profit margin: 14.9%.
+- Average discount in Central: 24%.
+- Average discount in West: 11%.
+
+Central also records a negative Furniture profit margin of -1.75%.
+
+**Recommendation:** Investigate regional pricing and discount policies, beginning with the Central region.
+
+### 5. High Sales Do Not Always Mean High Profitability
+
+The highest-ranked customer by sales, Sean Miller, generated approximately $25,043 in revenue but incurred a loss of approximately $1,981.
+
+**Recommendation:** Evaluate customer profitability alongside revenue when designing customer retention and loyalty strategies.
+
+### 6. A Small Customer Group Contributes Significantly to Revenue
+
+The 199 Platinum customers account for approximately 55% of total sales.
+
+Additionally, 99 customers have not placed an order in the final 12 months of the dataset.
+
+**Recommendation:** Prioritise high-value inactive customers for targeted win-back campaigns.
+
+### 7. Sales Show Clear Seasonal Patterns
+
+September and November–December are consistently strong sales periods, while January–February tend to be weaker.
+
+November 2018 recorded approximately $118K in sales.
+
+**Recommendation:** Align inventory planning, marketing campaigns and staffing with seasonal demand.
+
+### 8. Shipping Performance Varies by Shipping Mode
+
+| Shipping Mode | Average Delivery Time |
+|---|---:|
+| Standard Class | 5.0 days |
+| Second Class | 3.2 days |
+| First Class | 2.2 days |
+| Same Day | Under 0.1 days |
+
+**Recommendation:** Use shipping performance metrics to evaluate delivery efficiency and customer service.
+
+*Note: These findings describe historical associations in the dataset. They do not independently establish causation.*
+
+## Database Design
+
+The original flat dataset was organised into three analytical tables, alongside the raw staging table.
+
+```text
+customers
+    |
+    | 1
+    |
+    | *
+orders
+    |
+    | 1
+    |
+    | *
+order_lines
+```
+
+**Tables:**
+
+- `superstore_raw`: Original imported dataset.
+- `customers`: Customer identifiers, names and segments.
+- `orders`: Order dates, shipping information and geographical details.
+- `order_lines`: Product-level sales, quantities, discounts and profits.
+
+Primary keys and indexes were created to support structured querying.
+
+## SQL Concepts Demonstrated
+
+This project covers 15 business questions using:
+
+- Data aggregation: `SUM()`, `AVG()`, `COUNT()`
+- Filtering and grouping: `WHERE`, `GROUP BY`, `HAVING`
+- Joins: `INNER JOIN`
+- Conditional logic: `CASE WHEN`
+- Common Table Expressions (CTEs)
+- Subqueries
+- Window functions
+- Ranking: `RANK()`, `ROW_NUMBER()`
+- Analytical functions: `LAG()`, `NTILE()`
+- Date functions: `YEAR()`, `DATE_FORMAT()`, `DATEDIFF()`
+
+## Analysis Performed
+
+| Query | Business Analysis |
 |---|---|
-| Total sales | $2,297,200.86 |
-| Total profit | $286,397.02 (12.47% margin) |
-| Orders / customers | 5,009 / 793 |
-| Sales growth | 2016: -2.8%, 2017: +29.5%, 2018: +20.4% |
+| Q1 | Overall business KPIs |
+| Q2 | Monthly sales and growth |
+| Q3 | Yearly sales and profit trends |
+| Q4 | Top 10 customers by sales |
+| Q5 | Loss-making subcategories |
+| Q6 | Discount impact on profitability |
+| Q7 | Regional performance |
+| Q8 | Top products by category |
+| Q9 | Repeat customer analysis |
+| Q10 | Delivery time by shipping mode |
+| Q11 | Customer spending segmentation |
+| Q12 | Yearly category performance |
+| Q13 | Loss-making products |
+| Q14 | Discount patterns in loss-making transactions |
+| Q15 | Customer inactivity analysis |
 
-## Key findings and recommendations
+## Data Quality Checks
 
-1. **Heavy discounting is the biggest profit leak.** Lines with no discount earn a 29.5% margin and 1-20% discounts earn 11.9%, but 21-40% discounts run at -15.3% and 40%+ at -77.4%. Lines discounted 20% or less earned $421,773 in profit, while the 1,393 lines discounted above 20% lost $135,376. *(Q6)*
-   **Recommendation:** cap discounts at 20% unless a manager approves.
-2. **72% of all loss-making lines carry a discount of 30% or more**, and those lines account for about 89% of the dollars lost ($138.5K of $156.1K). *(Q14)*
-3. **Tables, Bookcases and Supplies are the only loss-making sub-categories.** Tables lose $17,725 overall (-8.6% margin). But Tables lines with a discount under 30% earn $12,973, while the 176 lines at 30%+ lose $30,698, so the loss comes from discounting, not the product. Bookcases show the same pattern. *(Q5 and a follow-up check)*
-   **Recommendation:** stop deep discounts on Tables and Bookcases before dropping them.
-4. **Central is the weakest region** (7.9% margin vs 14.9% in West), and it discounts the most: average discount 24% vs 11% in West. Its Furniture margin is -1.75%. *(Q7)*
-   **Recommendation:** review Central's discount approvals first.
-5. **The top customer by sales loses money.** Sean Miller is #1 with $25,043 in sales but -$1,981 in profit. *(Q4)*
-   **Recommendation:** rank customers by profit, not only by sales.
-6. **A quarter of customers drive over half of sales.** The 199 Platinum customers generate 55% of sales. 99 customers (12.5%) have not ordered in the last 12 months of data. *(Q11, Q15)*
-   **Recommendation:** run a win-back campaign for the inactive group, starting with high spenders.
-7. **Sales are seasonal.** September and November-December peak every year, and January-February are the weakest months (Nov 2018 reached $118K; Feb 2015 was $4.5K). *(Q2)*
-   **Recommendation:** plan stock and staffing around Q4.
-8. **Shipping:** Standard Class averages 5.0 days, Second Class 3.2, First Class 2.2 and Same Day under 0.1. *(Q10)*
+The analysis includes checks for:
 
-*Note:* the 98.5% repeat-customer rate (Q9) is high because the dataset has only 793 customers over four years, so it is not a strong signal on its own.
+- Duplicate transaction identifiers.
+- Missing values in important columns.
+- Invalid order and shipping dates.
+- Missing postal codes.
 
-## Data model
+The dataset contains 9,994 records, with 11 records missing postal codes.
 
+## Repository Structure
+
+```text
+superstore-sales-analysis/
+│
+├── data/
+│   └── superstore.csv
+│
+├── sql/
+│   └── superstore_analysis.sql
+│
+├── results/
+│   ├── q1.csv
+│   ├── q2.csv
+│   ├── ...
+│   └── q15.csv
+│
+└── README.md
 ```
-customers (customer_id PK, customer_name, segment)
-    1 --- *
-orders (order_id PK, order_date, ship_date, ship_mode, customer_id FK, city, state, region)
-    1 --- *
-order_lines (row_id PK, order_id FK, product_id, product_name, category, sub_category,
-             sales, quantity, discount, profit)
-```
-The flat CSV is loaded into `superstore_raw`, then split into these three tables.
 
-## Data quality checks
+## How to Run the Project
 
-- 9,994 rows, no duplicate row IDs, no nulls in sales, profit, dates or order IDs
-- No order shipped before it was placed
-- 11 lines are missing a postal code (not used in the analysis)
+1. Install MySQL 8.0 or later.
+2. Clone or download this repository.
+3. Open `sql/superstore_analysis.sql` in MySQL Workbench.
+4. Execute the initial database and raw table creation commands.
+5. Import `data/superstore.csv` into `superstore_raw`.
+6. Execute the remaining SQL script to create the analytical tables and run the business queries.
+7. Explore the results in the `results/` directory.
 
-## Questions answered
+## Future Improvements
 
-| # | Question | SQL concepts |
-|---|---|---|
-| Q1 | Overall KPIs | aggregates |
-| Q2 | Monthly sales and MoM growth | CTE, `LAG` |
-| Q3 | Yearly sales, profit and YoY growth | CTE, `LAG` |
-| Q4 | Top 10 customers by sales | 3-table join, `RANK` |
-| Q5 | Which sub-categories lose money | `GROUP BY`, `HAVING` |
-| Q6 | Discount level vs margin | `CASE` buckets |
-| Q7 | Region performance and share of sales | window `SUM() OVER ()` |
-| Q8 | Top 3 products by profit per category | CTE, `ROW_NUMBER`, `PARTITION BY` |
-| Q9 | Repeat customer rate | CTE, conditional sum |
-| Q10 | Delivery time by ship mode | `DATEDIFF` |
-| Q11 | Customer tiers by spend | CTE, `NTILE` |
-| Q12 | Yearly sales by category | multi-column `GROUP BY` |
-| Q13 | Ten biggest loss-making products | `ORDER BY`, `LIMIT` |
-| Q14 | Are loss-making lines the heavily discounted ones | `CASE`, filtering |
-| Q15 | Customers inactive for 12+ months | CTEs, `CROSS JOIN`, date math |
-
-## How to run
-
-1. Open `sql/superstore_analysis.sql` in MySQL 8 (Workbench, DBeaver, TablePlus, etc.).
-2. Run Step 0 to create the database and `superstore_raw`.
-3. Import `data/superstore.csv` into `superstore_raw` (first row is a header; columns are already in order and dates are `yyyy-mm-dd`), or use the `LOAD DATA` command in the file.
-4. Run the rest of the file. `results/` has the output of each query as CSV.
-
-## Repository layout
-
-```
-data/superstore.csv        cleaned dataset (9,994 rows)
-sql/superstore_analysis.sql  schema, data model, quality checks, 15 queries
-results/q1.csv ... q15.csv  query outputs
-```
+- Develop an interactive Power BI dashboard.
+- Implement RFM-based customer segmentation.
+- Perform customer cohort and retention analysis.
+- Expand geographical profitability analysis.
+- Develop sales forecasting models.
 
 ## Author
 
-Arshit Goyal · arshitgoyal548@gmail.com ·
+**Arshit Goyal**
+
+- GitHub: github.com/arshit-0101/
+- Email: arshitgoyal548@gmail.com
+
+---
+
+*This project demonstrates the application of SQL and business analytics techniques to identify profitability challenges and derive actionable business recommendations from retail transaction data.*
